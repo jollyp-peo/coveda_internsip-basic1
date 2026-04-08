@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Details</title>
+     <link rel="stylesheet" href="style.css" />
+  <body>
+      <a href="index.html?">
+    <button class="edit-btn">Home</button>
+  </a>
+    <div id="book-details"></div>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+
+      const deleteBook = async (id) => {
+        const confirmDelete = confirm(
+          "Are you sure you want to delete this book?",
+        );
+        if (!confirmDelete) return;
+
+        try {
+          const res = await fetch(`http://localhost:5000/api/delete/${id}`, {
+            method: "DELETE",
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            alert(data.message || "Failed to delete");
+            return;
+          }
+
+          alert("Book deleted successfully");
+
+          // redirect AFTER success
+          window.location.href = "index.html";
+        } catch (error) {
+          console.error("DELETE ERROR:", error);
+          alert("Something went wrong");
+        }
+      };
+      const fetchSingleBook = async () => {
+        try {
+          const res = await fetch(`http://localhost:5000/api/book/${id}`);
+          const data = await res.json();
+          const book = data.book;
+
+          const randomImage = `https://picsum.photos/500/300?random=${book._id}`;
+
+          document.getElementById("book-details").innerHTML = `
+            <img src="${randomImage}"  width= 180px />
+            <h2>${book.title}</h2>
+            <p><b>Author:</b> ${book.author}</p>
+            <p><b>Year:</b> ${book.publishedYear}</p>
+
+            <div class="btns">
+  <a href="edit-book.html?id=${book._id}">
+    <button class="edit-btn">Edit</button>
+  </a>
+
+  <button class="delete-btn" onclick="deleteBook('${book._id}')">
+    Delete
+  </button>
+</div>
+        `;
+        } catch (error) {
+          console.error(error);
+        }
+      };
+
+      fetchSingleBook();
+    </script>
+  </body>
+</html>

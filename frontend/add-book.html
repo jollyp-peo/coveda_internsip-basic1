@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add Book</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Add New Book</h2>
+
+    <input id="title" placeholder="Title" />
+    <input id="author" placeholder="Author" />
+    <input id="isbn" placeholder="ISBN" />
+    <input id="year" placeholder="Published Year" />
+
+    <div class="btns">
+      <button class="save-btn" onclick="createBook()">Add</button>
+      <button class="cancel-btn" onclick="goBack()">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000/api/create";
+
+    // CREATE BOOK
+    const createBook = async () => {
+      const title = document.getElementById("title").value;
+      const author = document.getElementById("author").value;
+      const isbn = document.getElementById("isbn").value;
+      const publishedYear = document.getElementById("year").value;
+
+      if (!title || !author || !isbn || !publishedYear) {
+        alert("All fields are required");
+        return;
+      }
+
+      try {
+        await fetch(API, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ title, author, isbn, publishedYear }),
+        });
+
+        alert("Book added successfully");
+
+        // go back to homepage
+        window.location.href = "index.html";
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    // CANCEL
+    const goBack = () => {
+      window.location.href = "index.html";
+    };
+  </script>
+
+</body>
+</html>

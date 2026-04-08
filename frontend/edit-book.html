@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Book</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+ <a href="index.html?">
+    <button class="edit-btn">Home</button>
+  </a>
+  <div class="form-container">
+    <h2>Edit Book</h2>
+
+    <input id="title" placeholder="Title" />
+    <input id="author" placeholder="Author" />
+    <input id="year" placeholder="Year" />
+
+    <div class="btns">
+      <button class="save-btn" onclick="updateBook()">Save</button>
+      <button class="cancel-btn" onclick="goBack()">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    const API = "http://localhost:5000/api/book";
+
+    // PREFILL DATA
+    const loadBook = async () => {
+      const res = await fetch(`${API}/${id}`);
+      const data = await res.json();
+      const book = data.book;
+
+      document.getElementById("title").value = book.title;
+      document.getElementById("author").value = book.author;
+      document.getElementById("year").value = book.publishedYear;
+    };
+
+    // UPDATE BOOK
+    const updateBook = async () => {
+      const title = document.getElementById("title").value;
+      const author = document.getElementById("author").value;
+      const publishedYear = document.getElementById("year").value;
+
+      try {
+        await fetch(`${API}/${id}`, {
+          method: "PUT", // or PATCH
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ title, author, publishedYear }),
+        });
+
+        alert("Book updated successfully");
+
+        // go back to details page
+        window.location.href = `book.html?id=${id}`;
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    // CANCEL
+    const goBack = () => {
+      window.location.href = `book.html?id=${id}`;
+    };
+
+    loadBook();
+  </script>
+</body>
+</html>
