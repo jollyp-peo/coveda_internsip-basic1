@@ -63,7 +63,7 @@ project/
 ### 1. Clone the repository
 
 ```
-git clone https://github.com/your-username/book-store.git
+git clone https://github.com/jollyp-peo/book-store.git
 cd book-store
 ```
 
